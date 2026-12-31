@@ -7,4 +7,4 @@
 - `src/clips.rs` and the system contrast reader use the Smooth platform vault and color helpers.
 - The standalone window, island tracking, listener and package scripts derive from [Smooth VPN](https://github.com/damian5602/smooth-vpn). The compositor, animation and geometry crates use [the same pinned Smooth revision](https://github.com/Battataa/smooth/tree/b6e65ca11fe2271163e748e6abfb129d8865e0c9/crates).
 
-See [LICENSE](LICENSE) for GPL-3.0-only terms. Dependencies retain their original licenses. This local adaptation is independent of the upstream project.
+See [LICENSE](LICENSE) for GPL-3.0-only terms. Dependencies retain their original licenses. This adaptation is independent of the upstream project.
