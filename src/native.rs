@@ -351,6 +351,8 @@ pub fn run(demo: bool, listen: bool, cfg: &serde_json::Value) -> std::result::Re
         let mut layout = None;
         let mut lift = 0;
         let mut docked = None;
+        let mut status = None;
+        let mut embedded = false;
         let changes = listener.as_ref().map(|l| Changes::new(l)).transpose()?;
         let mut grab = None;
         let mut moved = None;
@@ -368,8 +370,14 @@ pub fn run(demo: bool, listen: bool, cfg: &serde_json::Value) -> std::result::Re
                 if refresh {
                     refresh = false;
                     if let Some(watch) = &mut listener {
-                        let Some((on, smooth, button, choice)) = watch.poll() else { break };
+                        let Some((on, smooth, button, choice, attach)) = watch.poll() else { break };
                         HOST.set(watch.host.unwrap_or_default());
+                        let requested = watch.host.filter(|h| on && attach && !GetPropW(*h, w!("SmoothAddonStatusV1")).is_invalid());
+                        if requested != status {
+                            status_button(&mut status, requested, icon.hwnd)?;
+                            embedded = false;
+                            dirty = true;
+                        }
                         if !on {
                             dock(&mut docked, None, panel.hwnd)?;
                             st.reset();
@@ -474,13 +482,13 @@ pub fn run(demo: bool, listen: bool, cfg: &serde_json::Value) -> std::result::Re
             if open && dirty {
                 output = panel.paint(&st, look.pal)?;
             }
-            if listen && enabled && !icon.shown {
+            if listen && enabled && !embedded && !icon.shown {
                 icon.glass.pop_in(icon.glass.target().rect.center_point(), look.motion.popover())?;
             }
-            icon.show(enabled && listen);
+            icon.show(enabled && listen && !embedded);
             if open && (opening || !panel.shown) {
                 panel.show(true);
-                let from = if listen {
+                let from = if listen && !embedded {
                     let (x, y) = icon.glass.target().rect.center_point();
                     (x + (icon.origin.x - panel.bounds.left) as f32, y + (icon.origin.y - panel.bounds.top) as f32)
                 } else {
@@ -546,6 +554,19 @@ pub fn run(demo: bool, listen: bool, cfg: &serde_json::Value) -> std::result::Re
                     refresh = true;
                     relayout = true;
                 }
+                msg if msg == WM_APP + 5 && compact && status.is_some_and(|host| host.0 as usize == m.wParam.0) => match m.lParam.0 {
+                    0 | 1 => {
+                        embedded = m.lParam.0 == 1;
+                        dirty = true;
+                        follow = true;
+                    }
+                    2 if enabled && embedded => {
+                        open = !open;
+                        dirty = true;
+                        follow = true;
+                    }
+                    _ => (),
+                },
                 DISMISS if compact || !listen => break,
                 DISMISS => open = false,
                 WM_RBUTTONUP if compact && grab.is_none() && position.is_some() => {
@@ -704,6 +725,7 @@ pub fn run(demo: bool, listen: bool, cfg: &serde_json::Value) -> std::result::Re
                 follow = true;
             }
         }
+        status_button(&mut status, None, icon.hwnd)?;
         dock(&mut docked, None, panel.hwnd)?;
     }
     Ok(())
@@ -727,6 +749,21 @@ fn locale() -> String {
     } else {
         name.split('-').next().unwrap_or("en").into()
     }
+}
+// Keep the independent island until Smooth confirms a visible slot beside the clock.
+unsafe fn status_button(last: &mut Option<HWND>, next: Option<HWND>, icon: HWND) -> Result<()> {
+    if let Some(host) = last.take() {
+        let _ = RemovePropW(icon, w!("SmoothStatusHost"));
+        let _ = RemovePropW(icon, w!("SmoothStatusIcon"));
+        let _ = PostMessageW(Some(host), WM_APP + 4, WPARAM(icon.0 as _), LPARAM(0));
+    }
+    if let Some(host) = next {
+        SetPropW(icon, w!("SmoothStatusIcon"), Some(HANDLE(ui::g::KEYBOARD as usize as _)))?;
+        SetPropW(icon, w!("SmoothStatusHost"), Some(HANDLE(host.0)))?;
+        PostMessageW(Some(host), WM_APP + 4, WPARAM(icon.0 as _), LPARAM(0))?;
+        *last = next;
+    }
+    Ok(())
 }
 unsafe fn dock(last: &mut Option<HWND>, next: Option<HWND>, panel: HWND) -> Result<()> {
     if *last != next {

@@ -135,7 +135,7 @@ impl Listener {
         drop(file);
         fs::rename(temp, path)
     }
-    pub fn poll(&mut self) -> Option<(bool, bool, bool, usize)> {
+    pub fn poll(&mut self) -> Option<(bool, bool, bool, usize, bool)> {
         if self.stop.exists() {
             let _ = fs::remove_file(&self.stop);
             return None;
@@ -150,7 +150,7 @@ impl Listener {
         }
         let item = settings(&self.home).unwrap_or_default();
         let (panel, button) = appearance(&item["options"]);
-        Some((item["enabled"] == true, panel, button, item["options"]["layout"].as_u64().unwrap_or_default() as usize))
+        Some((item["enabled"] == true, panel, button, item["options"]["layout"].as_u64().unwrap_or_default() as usize, item["options"]["placement"] != 1))
     }
 }
 

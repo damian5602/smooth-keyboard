@@ -31,7 +31,7 @@ $card = "$addon\data\keyboard.json"
 Assert-Checksum $exe
 Assert-Checksum "$addon\manifest.toml"
 if (Test-Path $card) { throw 'Unexpected snapshot in release' }
-$prefs = @{ items = @{ keyboard = @{ enabled = $true; options = @{ layout = 1; appearance = 0 } } } }
+$prefs = @{ items = @{ keyboard = @{ enabled = $true; options = @{ placement = 1; layout = 1; appearance = 0 } } } }
 Write-Preferences
 if ($Smooth) {
     $Smooth = (Resolve-Path $Smooth).Path
@@ -119,12 +119,15 @@ try {
     Write-Preferences
     Wait-Until { [KeyboardTestWindow]::IsWindowVisible($icon) }
     if ($Smooth) {
+        # Put the status island last so its rightmost button has a known hit target.
+        [IO.File]::WriteAllText("$root\config.toml","[bar]`norder = ['apps', 'pill', 'status']`n",$utf)
         # The listener started before this isolated profile's bar.
         $bar = Start-Process -FilePath $Smooth -ArgumentList '--try' -WorkingDirectory $root -PassThru
         try {
             Wait-Until { $bar.Refresh(); $bar.MainWindowHandle -ne [IntPtr]::Zero }
             Start-Sleep -Milliseconds 1900
             $surface = [KeyboardTestWindow]::Find($bar.Id,'Smooth','SmoothShell')
+            $visual = [KeyboardTestWindow]::Find($bar.Id,'','SmoothShell')
             $base = [KeyboardTestWindow]::Bounds($surface)
             $bounds = [KeyboardTestWindow]::Bounds($icon)
             $was = [KeyboardTestWindow]::GetForegroundWindow()
@@ -137,6 +140,11 @@ try {
             Wait-Until { [KeyboardTestWindow]::IsWindowVisible($panel) -and [KeyboardTestWindow]::GetProp($panel,'SmoothDockHost') -ne [IntPtr]::Zero }
             Wait-Until { [KeyboardTestWindow]::Bounds($icon)[1] -lt ($bounds[1]-100) }
             Wait-Until { [KeyboardTestWindow]::Bounds($surface)[1] -lt ($base[1]-100) }
+            Start-Sleep -Milliseconds 850
+            $visualBounds=[KeyboardTestWindow]::Bounds($visual)
+            $inputBounds=[KeyboardTestWindow]::Bounds($surface)
+            if ($visualBounds[1] -gt $inputBounds[1]) {throw "The raised bar was clipped at $($visualBounds[1]) instead of $($inputBounds[1])"}
+            "Visible window includes raised bar at $($inputBounds[1])"
             $rect = [KeyboardTestWindow]::Bounds($panel)
             $width = $rect[2]-$rect[0]
             $height = $rect[3]-$rect[1]
@@ -159,6 +167,23 @@ try {
             Send-Point $icon 0x201 10 10
             Send-Point $icon 0x202 10 10
             Wait-Until { [KeyboardTestWindow]::IsWindowVisible($panel) }
+            $prefs.items.keyboard.options.placement = 0
+            Write-Preferences
+            Wait-Until { ![KeyboardTestWindow]::IsWindowVisible($icon) }
+            $hostWindow=[KeyboardTestWindow]::GetProp($icon,'SmoothStatusHost')
+            if ($hostWindow -eq [IntPtr]::Zero) {throw 'Button did not attach'}
+            Start-Sleep -Milliseconds 650
+            $row = [KeyboardTestWindow]::Bounds($surface)
+            $scale=($bounds[3]-$bounds[1])/40
+            $statusX=[int]($row[2]-$row[0]-23*$scale)
+            $statusY=[int](($row[3]-$row[1])/2)
+            Send-Point $surface 0x201 $statusX $statusY
+            Send-Point $surface 0x202 $statusX $statusY
+            Wait-Until { ![KeyboardTestWindow]::IsWindowVisible($panel) }
+            $prefs.items.keyboard.options.placement = 1
+            Write-Preferences
+            Wait-Until { [KeyboardTestWindow]::IsWindowVisible($icon) }
+            "Clock button registration, toggle and fallback passed"
             if ($listener.HasExited) { throw 'Listener exited before Quit' }
         } finally {
             if (!$bar.HasExited) {

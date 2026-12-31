@@ -7,13 +7,18 @@ tags = ["keyboard", "touch", "typing", "accessibility"]
 screenshots = ["keyboard.png", "floating.png"]
 
 [[options]]
+key = "placement"
+label = "Button position"
+choices = ["By clock", "Own island"]
+
+[[options]]
 key = "appearance"
 label = "Panel appearance"
 choices = ["Original", "Smooth"]
 
 [[options]]
 key = "button"
-label = "Button appearance"
+label = "Separate island style"
 choices = ["Match panel", "Original", "Smooth"]
 
 [[options]]
@@ -25,12 +30,16 @@ choices = ["Auto", "QWERTY", "AZERTY", "QWERTZ"]
 name = "Klawiatura dotykowa"
 description = "Pisz bez przełączania okien. Przeciągnij uchwyt, aby odłączyć lub zadokować klawiaturę. Klawisz schowka pokazuje trzy ostatnie teksty ze Smooth. Autor oryginału to @Battataa, Smooth #2004."
 
+[i18n.pl.options.placement]
+label = "Położenie przycisku"
+choices = ["Obok zegara", "Osobna wyspa"]
+
 [i18n.pl.options.appearance]
 label = "Wygląd panelu"
 choices = ["Oryginalny", "Smooth"]
 
 [i18n.pl.options.button]
-label = "Wygląd przycisku"
+label = "Styl osobnej wyspy"
 choices = ["Jak panel", "Oryginalny", "Smooth"]
 
 [i18n.pl.options.layout]
