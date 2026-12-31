@@ -1,0 +1,27 @@
+[package]
+name = "smooth-keyboard"
+version = "1.0.0"
+edition = "2021"
+authors = ["Battataa (original Smooth PR #2004)", "damian5602 (add-on adaptation)"]
+license = "GPL-3.0-only"
+repository = "https://github.com/damian5602/smooth-keyboard"
+
+[[bin]]
+name = "SmoothKeyboard"
+path = "src/main.rs"
+
+[dependencies]
+smooth-compose = { git = "https://github.com/Battataa/smooth", rev = "b6e65ca11fe2271163e748e6abfb129d8865e0c9" }
+smooth-motion = { git = "https://github.com/Battataa/smooth", rev = "b6e65ca11fe2271163e748e6abfb129d8865e0c9" }
+smooth-shapes = { git = "https://github.com/Battataa/smooth", rev = "b6e65ca11fe2271163e748e6abfb129d8865e0c9" }
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd","png-format"] }
+toml = { version = "0.9", default-features = false, features = ["std","parse","serde"] }
+serde_json = "1"
+sha2 = "0.10"
+windows = { version = "=0.62.2", features = [
+ "Win32_System_Diagnostics_Debug","Win32_System_Threading", "Win32_Security_Cryptography",
+ "Win32_Storage_FileSystem", "Win32_Foundation", "Win32_Graphics_Dwm","Win32_Graphics_Gdi","Win32_UI_HiDpi","Win32_System_WinRT_Composition","Win32_System_WinRT","Win32_System_LibraryLoader","Win32_UI_Shell","Win32_UI_Input_KeyboardAndMouse","UI_ViewManagement","Win32_Globalization","Win32_UI_WindowsAndMessaging","Win32_UI_Accessibility"
+] }
+
+[profile.release]
+strip = true

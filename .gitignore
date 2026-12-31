@@ -1,0 +1,6 @@
+/target/
+/out/
+*.user
+addons.json
+/data/
+/bin/

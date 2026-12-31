@@ -1,0 +1,38 @@
+name = "Touch keyboard"
+description = "Type without switching windows. Drag the handle to float or dock the keyboard. Tap the clipboard key to see three recent Smooth texts. Original design by @Battataa, Smooth #2004."
+repository = "damian5602/smooth-keyboard"
+version = "1.0.0"
+standalone = true
+tags = ["keyboard", "touch", "typing", "accessibility"]
+screenshots = ["keyboard.png", "floating.png"]
+
+[[options]]
+key = "appearance"
+label = "Panel appearance"
+choices = ["Original", "Smooth"]
+
+[[options]]
+key = "button"
+label = "Button appearance"
+choices = ["Match panel", "Original", "Smooth"]
+
+[[options]]
+key = "layout"
+label = "Keyboard layout"
+choices = ["Auto", "QWERTY", "AZERTY", "QWERTZ"]
+
+[i18n.pl]
+name = "Klawiatura dotykowa"
+description = "Pisz bez przełączania okien. Przeciągnij uchwyt, aby odłączyć lub zadokować klawiaturę. Klawisz schowka pokazuje trzy ostatnie teksty ze Smooth. Autor oryginału to @Battataa, Smooth #2004."
+
+[i18n.pl.options.appearance]
+label = "Wygląd panelu"
+choices = ["Oryginalny", "Smooth"]
+
+[i18n.pl.options.button]
+label = "Wygląd przycisku"
+choices = ["Jak panel", "Oryginalny", "Smooth"]
+
+[i18n.pl.options.layout]
+label = "Układ klawiatury"
+choices = ["Automatyczny", "QWERTY", "AZERTY", "QWERTZ"]
