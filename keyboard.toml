@@ -1,7 +1,7 @@
 name = "Touch keyboard"
 description = "Type without switching windows. Drag the handle to float or dock the keyboard. Tap the clipboard key to see three recent Smooth texts. Original design by @Battataa, Smooth #2004."
 repository = "damian5602/smooth-keyboard"
-version = "1.0.0"
+version = "1.0.1"
 standalone = true
 tags = ["keyboard", "touch", "typing", "accessibility"]
 screenshots = ["keyboard.png", "floating.png"]

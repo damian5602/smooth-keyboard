@@ -1,6 +1,6 @@
 [package]
 name = "smooth-keyboard"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 authors = ["Battataa (original Smooth PR #2004)", "damian5602 (add-on adaptation)"]
 license = "GPL-3.0-only"

@@ -501,6 +501,19 @@ pub fn run(demo: bool, listen: bool, cfg: &serde_json::Value) -> std::result::Re
             dirty = false;
             let until = pressed.as_ref().and_then(|p| p.hold).into_iter().chain(st.touch_kb.flash.map(|(_, t)| t)).min();
             let delay = until.map_or(if open { 300 } else { u32::MAX }, |t| t.saturating_duration_since(Instant::now()).as_millis() as u32 + 1);
+            // A closed keyboard normally sleeps until an event. Wake to confirm that the UI loop still responds.
+            let delay = if let Some(watch) = &mut listener {
+                watch.report(if !enabled {
+                    "offline"
+                } else if watch.host.is_some() {
+                    "connected"
+                } else {
+                    "connecting"
+                });
+                delay.min(30_000)
+            } else {
+                delay
+            };
             let handles = changes.as_ref().map(|c| std::slice::from_ref(&c.0));
             match MsgWaitForMultipleObjectsEx(handles, delay, QS_ALLINPUT, MWMO_INPUTAVAILABLE) {
                 WAIT_TIMEOUT => continue,

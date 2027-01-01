@@ -84,6 +84,11 @@ public class KeyboardTestWindow {
 $listener = Start-Process -FilePath $exe -ArgumentList '--listen','--demo' -WindowStyle Hidden -PassThru
 try {
     Wait-Until { [KeyboardTestWindow]::IsWindowVisible([KeyboardTestWindow]::Find($listener.Id,'Smooth Keyboard Island')) }
+    $report = "$addon\data\keyboard.status.json"
+    Wait-Until { Test-Path -LiteralPath "$report.sha256" }
+    Assert-Checksum $report
+    $heartbeat = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+    if ($heartbeat.pid -ne $listener.Id -or $heartbeat.state -ne 'connecting') { throw 'Incorrect listener report' }
     $icon = [KeyboardTestWindow]::Find($listener.Id,'Smooth Keyboard Island')
     $panel = [KeyboardTestWindow]::Find($listener.Id,'Smooth Keyboard')
     if ([KeyboardTestWindow]::IsWindowVisible($panel)) { throw 'The panel should start closed' }
@@ -198,6 +203,9 @@ try {
         if ((Invoke-Demo '--stop') -ne 0 -or !$listener.WaitForExit(7000)) { throw 'Listener did not stop' }
     }
 }
+Assert-Checksum $report
+$heartbeat = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+if ($heartbeat.pid -or $heartbeat.state -ne 'offline') { throw 'Listener did not retire the heartbeat' }
 if ($listener.ExitCode -ne 0 -or (Test-Path $card)) { throw 'Unexpected listener exit or host snapshot' }
 $original = [IO.File]::ReadAllText("$exe.sha256")
 [IO.File]::WriteAllText("$exe.sha256",("0"*64),$utf)

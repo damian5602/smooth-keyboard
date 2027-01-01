@@ -74,6 +74,14 @@ pub struct Listener {
     pub home: PathBuf,
     stop: PathBuf,
     _lock: fs::File,
+    last_report: Option<(&'static str, std::time::Instant)>,
+}
+impl Drop for Listener {
+    fn drop(&mut self) {
+        if self.last_report.is_some() {
+            let _ = self.write_status("offline", None);
+        }
+    }
 }
 impl Listener {
     pub fn start(demo: bool, stop_only: bool) -> io::Result<Option<Self>> {
@@ -108,8 +116,40 @@ impl Listener {
         {
             return Err(io::Error::other("Invalid standalone manifest"));
         }
-        Ok(Some(Self { host: shell(&home), home, stop, _lock: lock }))
+        Ok(Some(Self { host: shell(&home), home, stop, _lock: lock, last_report: None }))
     }
+    pub fn report(&mut self, state: &'static str) {
+        if self.last_report.is_some_and(|(previous, at)| previous == state && at.elapsed().as_secs() < 30) {
+            return;
+        }
+        self.last_report = Some((state, std::time::Instant::now()));
+        if self.write_status(state, Some(std::process::id())).is_err() {
+            eprintln!("Could not publish listener status");
+        }
+    }
+    fn write_status(&self, state: &str, pid: Option<u32>) -> io::Result<()> {
+        use io::Write;
+        let mut data = serde_json::json!({"state":state});
+        if let Some(pid) = pid {
+            data["pid"] = pid.into();
+        }
+        let bytes = serde_json::to_vec(&data)?;
+        let path = self.stop.with_extension("status.json");
+        let write = |file: &Path, content: &[u8]| -> io::Result<()> {
+            let tmp = file.with_extension(format!("tmp-{}", std::process::id()));
+            let mut out = fs::File::create_new(&tmp)?;
+            let result = out.write_all(content);
+            drop(out);
+            if let Err(e) = result.and_then(|_| fs::rename(&tmp, file)) {
+                let _ = fs::remove_file(tmp);
+                return Err(e);
+            }
+            Ok(())
+        };
+        write(&path, &bytes)?;
+        write(&path.with_extension("json.sha256"), format!("{:x}", Sha256::digest(&bytes)).as_bytes())
+    }
+
     pub fn position(&self) -> Option<f32> {
         let path = self.stop.with_file_name("position");
         let meta = fs::symlink_metadata(&path).ok()?;

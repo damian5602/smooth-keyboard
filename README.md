@@ -7,14 +7,14 @@ A Windows x64 add-on for the [Smooth Add-ons build](https://github.com/fursonek/
 ## Install
 
 1. Use a build of [Smooth PR #2465](https://github.com/fursonek/smooth/pull/2465) with clock buttons and bottom docking. Under **Settings → Add-ons**, paste `https://github.com/damian5602/smooth-keyboard`, review the manifest and install it. Smooth installs the manifest only.
-2. Download `SmoothKeyboard-1.0.0-windows-x64.zip` and its `.sha256` file from [the release](https://github.com/damian5602/smooth-keyboard/releases/tag/v1.0.0). Run the following in PowerShell in the download directory. Continue only if the checksum matches.
+2. Download `SmoothKeyboard-1.0.1-windows-x64.zip` and its `.sha256` file from [the release](https://github.com/damian5602/smooth-keyboard/releases/tag/v1.0.1). Run the following in PowerShell in the download directory. Continue only if the checksum matches.
 
 ```powershell
-$zip = 'SmoothKeyboard-1.0.0-windows-x64.zip'
+$zip = 'SmoothKeyboard-1.0.1-windows-x64.zip'
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne (Get-Content "$zip.sha256" -Raw).Trim()) {
     throw 'Archive checksum mismatch'
 }
-Expand-Archive -LiteralPath $zip -DestinationPath .\SmoothKeyboard-1.0.0
+Expand-Archive -LiteralPath $zip -DestinationPath .\SmoothKeyboard-1.0.1
 ```
 
 3. Expand **Touch keyboard** and select **Open folder**. Copy `SmoothKeyboard.exe` and `SmoothKeyboard.exe.sha256` from the extracted `keyboard\bin` into the add-on’s `bin` folder. Leave the existing manifest, settings and data in place.
@@ -37,4 +37,8 @@ Tap Shift once for uppercase, twice to lock and again to release. Hold a letter 
 
 ## Build and verify
 
-Use Windows x64, Rust with the MSVC toolchain and PowerShell. Run `.\package.ps1` and then `.\test-package.ps1 -Zip .\out\SmoothKeyboard-1.0.0-windows-x64.zip -Smooth ..\smooth\target\fast\smooth.exe` with the dock-capable Smooth build. The package test uses an isolated profile and simulated input.
+Use Windows x64, Rust with the MSVC toolchain and PowerShell. Run `.\package.ps1` and then `.\test-package.ps1 -Zip .\out\SmoothKeyboard-1.0.1-windows-x64.zip -Smooth ..\smooth\target\fast\smooth.exe` with the dock-capable Smooth build. The package test uses an isolated profile and simulated input.
+
+## Listener status
+
+In `--listen` mode the UI loop publishes `data/keyboard.status.json` and its SHA-256 on state changes and every 30 seconds. Connected means the enabled keyboard sees its Smooth host. Connecting means it is waiting for the host. The report contains no key, target window or clipboard content. A live report includes the listener PID. A normal shutdown writes `offline` without a PID. Use the matching manifest and EXE from this release.
